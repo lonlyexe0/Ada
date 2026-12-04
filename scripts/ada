@@ -2,4 +2,7 @@
 # Ada'ya terminalden mesaj gönderir / Sends a message to Ada from the terminal.
 #   ada "lab7 bitti!"
 #   python3 long_job.py; ada "Job done"
-exec "$HOME/Applications/Ada.app/Contents/MacOS/Ada" --say "$@"
+# Ada ~/Applications'ta ya da /Applications'ta olabilir / Ada can be in either folder.
+APP="$HOME/Applications/Ada.app"
+[ -d "$APP" ] || APP="/Applications/Ada.app"
+exec "$APP/Contents/MacOS/Ada" --say "$@"

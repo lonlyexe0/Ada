@@ -2,7 +2,7 @@
 
 **MacBook çentiği için Dinamik Ada**: zamanlı şarkı sözleriyle müzik, Claude Code için canlı etkinlik (izin isteklerini çentikten cevaplayabilirsin), AirDrop'lu dosya rafı, pano geçmişi, ses göstergesi ve sıradaki takvim etkinliğin.
 
-[English](README.md) · **Türkçe**
+[English](README.md) · **Türkçe** · [İndir](#dmg-ile-indir)
 
 Ada, MacBook'unun çentiğinin üstüne oturur ve bir şey olduğunda küçük bir adaya dönüşür: bir şarkı başladığında, şarj kablosunu taktığında, Claude Code izin istediğinde ya da işini bitirdiğinde.
 
@@ -80,10 +80,23 @@ Bir dosyayı çentiğe sürükle; panel **raf** sekmesinde açılır, oraya bır
 ## Gereksinimler
 - Çentikli bir MacBook. Diğer Mac'lerde Ada ekranın üst ortasında küçük bir hap şeklinde görünür.
 - macOS 14 veya üstü (macOS 27'de geliştirildi).
-- Xcode **ya da** sadece Command Line Tools: `xcode-select --install` (Swift 5.9+).
 - Şarkı bilgisi için Müzik ya da Spotify uygulaması.
+- Sadece kaynaktan derleyeceksen: Xcode **ya da** sadece Command Line Tools: `xcode-select --install` (Swift 5.9+).
 
 ## Kurulum
+
+### DMG ile indir
+1. [Son sürümden](https://github.com/lonlyexe0/Ada/releases/latest) `.dmg` dosyasını indir.
+2. Aç ve **Ada**'yı **Applications** (Uygulamalar) klasörüne sürükle.
+3. Ada'yı aç. İlk seferde macOS engeller, çünkü Ada Apple'a onaylatılmadı (bunun için ücretli geliştirici hesabı gerekiyor). **Sistem Ayarları → Gizlilik ve Güvenlik**'e gir, aşağı kaydır ve Ada'yla ilgili mesajın yanındaki **Yine de Aç**'a bas.
+4. macOS **"Ada, Müzik'i kontrol etmek istiyor"** diye sorunca **İzin Ver**'e bas.
+
+macOS bunun yerine Ada için "hasarlı, açılamıyor" derse Terminal'de bunu bir kere çalıştır (dosyadaki "internetten indirildi" işaretini kaldırır), sonra Ada'yı tekrar aç:
+```bash
+xattr -dr com.apple.quarantine /Applications/Ada.app
+```
+
+DMG, Apple Silicon'lı Mac'ler için (çentikli MacBook'ların hepsi öyle). Güncellemek için yeni DMG'yi indirip uygulamanın üzerine yaz.
 
 ### Homebrew ile
 ```bash
@@ -105,9 +118,10 @@ macOS **"Ada, Müzik'i kontrol etmek istiyor"** diye sorunca **İzin Ver**'e bas
 
 - Kapatmak için: menü çubuğundaki kapsül ikonu → **Ada'dan çık**.
 - Kurmadan sadece derlemek için: `./build.sh --no-run`.
+- Paylaşmak için DMG yapmak: `./build.sh --dmg` (`build/Ada-<sürüm>.dmg` oluşturur).
 
 ## Claude Code bağlantısı (isteğe bağlı)
-[`scripts/claude-hooks.json`](scripts/claude-hooks.json) dosyasındaki `"hooks"` bölümünü `~/.claude/settings.json` dosyana ekle; kullanım limitlerini de görmek istiyorsan `"statusLine"`ı da. Orada zaten kanca varsa üzerine yazma, birleştir. Zaten bir durum satırın (status line) varsa kendininkini koru, `statusLine`ı ekleme.
+[`scripts/claude-hooks.json`](scripts/claude-hooks.json) dosyasındaki `"hooks"` bölümünü `~/.claude/settings.json` dosyana ekle; kullanım limitlerini de görmek istiyorsan `"statusLine"`ı da. Orada zaten kanca varsa üzerine yazma, birleştir. Zaten bir durum satırın (status line) varsa kendininkini koru, `statusLine`ı ekleme. Komutlar Ada'yı `~/Applications`'ta ya da `/Applications`'ta bulur.
 
 | Kanca | Ada'ya ne söyler |
 |---|---|
@@ -118,10 +132,10 @@ macOS **"Ada, Müzik'i kontrol etmek istiyor"** diye sorunca **İzin Ver**'e bas
 | `Stop` | Claude bitirdi → bildirim + ✓ işareti |
 | `statusLine` | Sadece terminaldeki Claude Code: Claude satırı için kullanım limitleri |
 
-İlk üç kanca arka planda çalışır ve her biri yaklaşık 0,07 saniye sürer, yani Claude'u yavaşlatmaz. `PermissionRequest` ise cevabını beklemek zorunda. 30 saniyelik süreyi değiştirmek için komutunun başına `ADA_PERMISSION_WAIT=15` ekle. Yeni kancaların devreye girmesi için Claude Code'da yeni bir oturum açman gerekebilir.
+İlk üç kanca arka planda çalışır ve her biri yaklaşık 0,07 saniye sürer, yani Claude'u yavaşlatmaz. `PermissionRequest` ise cevabını beklemek zorunda. 30 saniyelik süreyi değiştirmek için komutunun başına `export ADA_PERMISSION_WAIT=15;` ekle. Yeni kancaların devreye girmesi için Claude Code'da yeni bir oturum açman gerekebilir.
 
 ## Terminalden mesaj (isteğe bağlı)
-Homebrew `ada` komutunu zaten kurar. Kaynaktan derlediysen:
+Homebrew `ada` komutunu zaten kurar. Diğer durumlarda bu repodaki [`scripts/ada`](scripts/ada) dosyasını kopyala:
 ```bash
 mkdir -p ~/.local/bin
 cp scripts/ada ~/.local/bin/ && chmod +x ~/.local/bin/ada
@@ -140,8 +154,11 @@ Menü çubuğundaki kapsül ikonunda şunlar var:
 - **Ada'dan çık**
 
 ## Sorun giderme
+DMG'den kurduysan bu komutlarda `~/Applications/Ada.app` yerine `/Applications/Ada.app` yaz.
+
 | Sorun | Çözüm |
 |---|---|
+| macOS Ada'yı açmıyor (DMG) | Sistem Ayarları → Gizlilik ve Güvenlik → **Yine de Aç**, ya da `xattr -dr com.apple.quarantine /Applications/Ada.app` |
 | Şarkı görünmüyor | `open -n -W --stdout /tmp/ada.txt ~/Applications/Ada.app --args --probe; cat /tmp/ada.txt`: Müzik'e adım adım soru sorar ve cevaplarını yazar. |
 | Müzik iznini yanlışlıkla reddettin | Sistem Ayarları → Gizlilik ve Güvenlik → Otomasyon → Ada → Müzik, ya da `tccutil reset AppleEvents local.ada.island` |
 | Bir şarkının sözü var mı? | Aynı komutu `--probe --song "Şarkı" --artist "Sanatçı"` ile çalıştır (sadece satır sayısını yazar) |
@@ -180,7 +197,7 @@ Menü çubuğundaki kapsül ikonunda şunlar var:
 - Parlaklık göstergesi yok: macOS'ta parlaklık değişimini haber veren herkese açık bir arayüz yok.
 - Kullanım limitleri sadece Claude Code'u terminalde kullanırsan görünür; Claude masaüstü uygulamasında durum satırı yok.
 - Çentikten cevap vermek için 30 saniyen var; sonra istek Claude'un kendi penceresine döner. Uzun komutlar (180 karakterden uzun) Claude'da onaylanmalı.
-- Uygulama geçici (ad hoc) imzalı. Hazır indirmek yerine kendin derle (`./build.sh` ya da Homebrew).
+- Ada Apple'a onaylatılmadı (notarize edilmedi), bu yüzden DMG'den kurunca ilk açılışta **Yine de Aç** demen gerekir (bkz. [DMG ile indir](#dmg-ile-indir)). Kendin derlersen (`./build.sh` ya da Homebrew) buna gerek kalmaz.
 
 ## Proje yapısı
 | Dosya | Ne işe yarıyor |

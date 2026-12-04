@@ -2,7 +2,7 @@
 
 **A Dynamic Island for your MacBook's notch**: now playing with synced lyrics, a live activity for Claude Code that lets you answer its permission requests from the notch, a file shelf with AirDrop, clipboard history, a volume indicator and your next calendar event.
 
-**English** · [Türkçe](README.tr.md)
+**English** · [Türkçe](README.tr.md) · [Download](#download-dmg)
 
 *Ada* means "island" in Turkish. It sits on top of your MacBook's notch and quietly grows into a small island when something happens: a song starts, you plug in the charger, Claude Code asks for permission or finishes a task.
 
@@ -82,10 +82,23 @@ The **clipboard** tab keeps the last 10 pieces of text you copied. Click one to 
 ## Requirements
 - A MacBook with a notch. On other Macs, Ada appears as a small pill at the top center.
 - macOS 14 or later (developed on macOS 27).
-- Xcode, **or** just the Command Line Tools: `xcode-select --install` (Swift 5.9+).
 - The Music app or the Spotify app for now playing.
+- Only to build from source: Xcode, **or** just the Command Line Tools: `xcode-select --install` (Swift 5.9+).
 
 ## Install
+
+### Download (DMG)
+1. Download the `.dmg` file from the [latest release](https://github.com/lonlyexe0/Ada/releases/latest).
+2. Open it and drag **Ada** onto **Applications**.
+3. Open Ada. The first time, macOS stops it because Ada isn't notarized by Apple (that needs a paid developer account). Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to the message about Ada.
+4. When macOS asks **"Ada wants to control Music"**, click **Allow**.
+
+If macOS says instead that Ada "is damaged and can't be opened", run this once in Terminal (it removes the downloaded-file flag), then open Ada again:
+```bash
+xattr -dr com.apple.quarantine /Applications/Ada.app
+```
+
+The DMG is for Apple Silicon Macs (every MacBook with a notch is one). To update, download the new DMG and replace the app.
 
 ### With Homebrew
 ```bash
@@ -107,9 +120,10 @@ When macOS asks **"Ada wants to control Music"**, click **Allow**. That's how Ad
 
 - Quit: menu bar capsule icon → **Ada'dan çık** (Quit Ada).
 - Build only, without installing: `./build.sh --no-run`.
+- Make a DMG to share: `./build.sh --dmg` (creates `build/Ada-<version>.dmg`).
 
 ## Claude Code integration (optional)
-Copy the `"hooks"` section from [`scripts/claude-hooks.json`](scripts/claude-hooks.json) into `~/.claude/settings.json`, plus `"statusLine"` if you want the usage limits. If you already have hooks there, merge them instead of replacing. If you already have a status line, keep yours and skip `statusLine`.
+Copy the `"hooks"` section from [`scripts/claude-hooks.json`](scripts/claude-hooks.json) into `~/.claude/settings.json`, plus `"statusLine"` if you want the usage limits. If you already have hooks there, merge them instead of replacing. If you already have a status line, keep yours and skip `statusLine`. The commands find Ada in `~/Applications` or `/Applications`.
 
 | Hook | What it sends to Ada |
 |---|---|
@@ -120,10 +134,10 @@ Copy the `"hooks"` section from [`scripts/claude-hooks.json`](scripts/claude-hoo
 | `Stop` | Claude finished → notification + ✓ badge |
 | `statusLine` | Terminal Claude Code only: usage limits for the Claude row |
 
-The first three hooks run in the background and take about 0.07 s each, so they don't slow Claude down. `PermissionRequest` has to wait for your answer. To change the 30-second window, put `ADA_PERMISSION_WAIT=15` in front of its command. Claude Code may need a new session to pick up new hooks.
+The first three hooks run in the background and take about 0.07 s each, so they don't slow Claude down. `PermissionRequest` has to wait for your answer. To change the 30-second window, add `export ADA_PERMISSION_WAIT=15;` to the start of its command. Claude Code may need a new session to pick up new hooks.
 
 ## Terminal messages (optional)
-Homebrew already installs the `ada` command. If you built from source:
+Homebrew already installs the `ada` command. Otherwise, copy [`scripts/ada`](scripts/ada) from this repo:
 ```bash
 mkdir -p ~/.local/bin
 cp scripts/ada ~/.local/bin/ && chmod +x ~/.local/bin/ada
@@ -142,8 +156,11 @@ The capsule icon in the menu bar has:
 - **Ada'dan çık**: quit
 
 ## Troubleshooting
+If you installed from the DMG, use `/Applications/Ada.app` instead of `~/Applications/Ada.app` in these commands.
+
 | Problem | Try |
 |---|---|
+| macOS won't open Ada (DMG) | System Settings → Privacy & Security → **Open Anyway**, or `xattr -dr com.apple.quarantine /Applications/Ada.app` |
 | The song doesn't show up | `open -n -W --stdout /tmp/ada.txt ~/Applications/Ada.app --args --probe; cat /tmp/ada.txt` asks Music step by step and prints what it answers. |
 | You denied the Music permission | System Settings → Privacy & Security → Automation → Ada → Music, or `tccutil reset AppleEvents local.ada.island` |
 | Does a song have lyrics? | Same probe command with `--probe --song "Song" --artist "Artist"` (prints only the line count) |
@@ -182,7 +199,7 @@ The capsule icon in the menu bar has:
 - No brightness indicator: macOS has no public API that reports brightness changes.
 - Usage limits appear only if you use Claude Code in a terminal; the Claude desktop app has no status line.
 - Answering from the notch works for 30 seconds; after that the request goes back to Claude's own dialog. Long commands (over 180 characters) have to be approved in Claude.
-- The app is signed ad hoc, so build it yourself (`./build.sh` or Homebrew) rather than downloading a prebuilt copy.
+- Ada isn't notarized by Apple, so the DMG needs **Open Anyway** the first time (see [Download](#download-dmg)). Building it yourself (`./build.sh` or Homebrew) avoids that.
 
 ## Project structure
 | File | What it does |

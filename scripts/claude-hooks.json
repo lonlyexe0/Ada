@@ -1,7 +1,7 @@
 {
   "statusLine": {
     "type": "command",
-    "command": "$HOME/Applications/Ada.app/Contents/MacOS/Ada --statusline 2>/dev/null"
+    "command": "A=$HOME/Applications/Ada.app; [ -d $A ] || A=/Applications/Ada.app; $A/Contents/MacOS/Ada --statusline 2>/dev/null"
   },
   "hooks": {
     "UserPromptSubmit": [
@@ -9,7 +9,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/Applications/Ada.app/Contents/MacOS/Ada --claude-event start 2>/dev/null || true",
+            "command": "A=$HOME/Applications/Ada.app; [ -d $A ] || A=/Applications/Ada.app; $A/Contents/MacOS/Ada --claude-event start 2>/dev/null || true",
             "timeout": 5,
             "async": true
           }
@@ -22,7 +22,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/Applications/Ada.app/Contents/MacOS/Ada --claude-event tool 2>/dev/null || true",
+            "command": "A=$HOME/Applications/Ada.app; [ -d $A ] || A=/Applications/Ada.app; $A/Contents/MacOS/Ada --claude-event tool 2>/dev/null || true",
             "timeout": 5,
             "async": true
           }
@@ -34,7 +34,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/Applications/Ada.app/Contents/MacOS/Ada --claude-event wait 2>/dev/null || true",
+            "command": "A=$HOME/Applications/Ada.app; [ -d $A ] || A=/Applications/Ada.app; $A/Contents/MacOS/Ada --claude-event wait 2>/dev/null || true",
             "timeout": 5,
             "async": true
           }
@@ -47,7 +47,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/Applications/Ada.app/Contents/MacOS/Ada --claude-permission 2>/dev/null || true",
+            "command": "A=$HOME/Applications/Ada.app; [ -d $A ] || A=/Applications/Ada.app; $A/Contents/MacOS/Ada --claude-permission 2>/dev/null || true",
             "timeout": 45
           }
         ]
@@ -58,7 +58,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/Applications/Ada.app/Contents/MacOS/Ada --claude 2>/dev/null || true",
+            "command": "A=$HOME/Applications/Ada.app; [ -d $A ] || A=/Applications/Ada.app; $A/Contents/MacOS/Ada --claude 2>/dev/null || true",
             "timeout": 5
           }
         ]
